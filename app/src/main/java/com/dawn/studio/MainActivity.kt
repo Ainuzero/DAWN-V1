@@ -31,7 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.dawn.studio.ai.AiMusicDirector
+import com.dawn.studio.features.ai.AiDirectorScreen
 import com.dawn.studio.core.project.ProjectStorage
 import com.dawn.studio.core.project.UndoRedoManager
 import com.dawn.studio.features.pianoroll.PianoRollScreen
@@ -223,7 +223,7 @@ fun DawnStudioShell() {
                     }
                 }
 
-                3 -> AiDirectorTab(
+                3 -> AiDirectorScreen(
                     currentManifest = manifest,
                     onApplyPlan = { generated ->
                         updateManifest(generated)
@@ -231,112 +231,6 @@ fun DawnStudioShell() {
                     }
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun AiDirectorTab(
-    currentManifest: ProjectManifest,
-    onApplyPlan: (ProjectManifest) -> Unit
-) {
-    var bpmText by remember { mutableStateOf(currentManifest.bpm.toInt().toString()) }
-    var keyText by remember { mutableStateOf(currentManifest.keySignature) }
-    var mood by remember { mutableStateOf("chill") }
-    var barsText by remember { mutableStateOf("4") }
-    var jsonOverride by remember { mutableStateOf("") }
-    var statusText by remember { mutableStateOf<String?>(null) }
-
-    val moods = listOf("chill", "energetic", "dark", "uplifting")
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Text("AI Music Director", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        Text(
-            "Generate an offline multi-track arrangement or paste an AI JSON plan.",
-            style = MaterialTheme.typography.bodySmall
-        )
-
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(
-                modifier = Modifier.padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    OutlinedTextField(
-                        value = bpmText,
-                        onValueChange = { bpmText = it },
-                        label = { Text("BPM") },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f)
-                    )
-                    OutlinedTextField(
-                        value = keyText,
-                        onValueChange = { keyText = it },
-                        label = { Text("Key") },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f)
-                    )
-                    OutlinedTextField(
-                        value = barsText,
-                        onValueChange = { barsText = it },
-                        label = { Text("Bars") },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    moods.forEach { m ->
-                        FilterChip(
-                            selected = mood == m,
-                            onClick = { mood = m },
-                            label = { Text(m) }
-                        )
-                    }
-                }
-
-                OutlinedTextField(
-                    value = jsonOverride,
-                    onValueChange = { jsonOverride = it },
-                    label = { Text("Optional AI JSON Plan") },
-                    modifier = Modifier.fillMaxWidth(),
-                    minLines = 3,
-                    maxLines = 6
-                )
-
-                Button(onClick = {
-                    val bpm = bpmText.toDoubleOrNull() ?: currentManifest.bpm
-                    val key = keyText.trim().ifEmpty { currentManifest.keySignature }
-                    val bars = barsText.toIntOrNull() ?: 4
-                    val plan = AiMusicDirector.compileFromJsonOrFallback(
-                        json = jsonOverride.takeIf { it.isNotBlank() },
-                        fallbackBpm = bpm,
-                        fallbackKey = key,
-                        fallbackMood = mood,
-                        bars = bars
-                    )
-                    val newManifest = plan.toProjectManifest(
-                        projectId = currentManifest.projectId,
-                        title = currentManifest.title
-                    )
-                    statusText = "Generated ${newManifest.tracks.size} tracks (${plan.source.name})"
-                    onApplyPlan(newManifest)
-                }) {
-                    Text("Generate & Apply to Project")
-                }
-            }
-        }
-
-        statusText?.let {
-            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
         }
     }
 }
