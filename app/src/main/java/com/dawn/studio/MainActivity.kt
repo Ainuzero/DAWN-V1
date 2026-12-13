@@ -40,6 +40,7 @@ import com.dawn.studio.features.timeline.TimelineScreen
 import com.dawn.studio.model.ProjectManifest
 import com.dawn.studio.model.Track
 import com.dawn.studio.model.TrackType
+import com.dawn.studio.features.vocal.VocalStudioScreen
 import java.io.File
 import java.util.UUID
 
@@ -79,7 +80,7 @@ fun DawnStudioShell() {
     var manifest by remember { mutableStateOf(undoRedoManager.currentState) }
     var selectedTrackId by remember { mutableStateOf(manifest.tracks.firstOrNull()?.id) }
     var selectedTab by remember { mutableIntStateOf(0) }
-    val tabs = listOf("Projects", "Timeline", "Piano Roll", "AI Director")
+    val tabs = listOf("Projects", "Timeline", "Piano Roll", "Vocal", "AI Director")
 
     fun updateManifest(newManifest: ProjectManifest) {
         undoRedoManager.push(newManifest)
@@ -223,7 +224,22 @@ fun DawnStudioShell() {
                     }
                 }
 
-                3 -> AiDirectorScreen(
+                3 -> {
+                    val activeTrack = manifest.tracks.firstOrNull { it.id == selectedTrackId }
+                        ?: manifest.tracks.firstOrNull()
+                    VocalStudioScreen(
+                        currentTrack = activeTrack,
+                        cacheDir = File(context.cacheDir, "vocal_cache"),
+                        onTrackUpdated = { updatedTrack ->
+                            val updatedTracks = manifest.tracks.map {
+                                if (it.id == updatedTrack.id) updatedTrack else it
+                            }
+                            updateManifest(manifest.copy(tracks = updatedTracks))
+                        }
+                    )
+                }
+
+                4 -> AiDirectorScreen(
                     currentManifest = manifest,
                     onApplyPlan = { generated ->
                         updateManifest(generated)
