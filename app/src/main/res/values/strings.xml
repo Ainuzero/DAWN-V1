@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DAWN V1</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_timeline">Timeline</string>
+    <string name="nav_piano_roll">Piano Roll</string>
+    <string name="nav_mixer">Mixer</string>
+    <string name="nav_ai">AI Director</string>
+    <string name="credits_title">Credits &amp; Licenses</string>
+</resources>
