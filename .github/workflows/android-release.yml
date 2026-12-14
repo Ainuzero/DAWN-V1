@@ -2,7 +2,7 @@ name: android-release
 
 # Rilis bertag v*. GATED: tidak ada rilis tanpa keystore di Secrets.
 # Belum aktif pada Phase 0/1: app/build.gradle.kts belum punya signingConfigs.release.
-# Phase 11 menambahkan konfigurasi signing dari env/Secrets; workflow ini menjadi jalur resmi.
+# Guard memakai env + step `if`; secrets tidak dibaca pada tingkat job.
 
 on:
   push:
@@ -25,44 +25,51 @@ jobs:
       - name: Audit dependencies and license registries
         run: bash scripts/dependency-audit.sh
 
-  skipped-notice:
-    name: Release blocked (no keystore secret)
+  build:
+    name: Release build (keystore gated)
     needs: verify
-    if: ${{ secrets.ANDROID_KEYSTORE_BASE64 == '' }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Explain gate
-        run: |
-          echo "::warning::ANDROID_KEYSTORE_BASE64 kosong. Tidak ada APK rilis yang ditandatangani."
-          echo "Tambahkan secret di Settings → Secrets and variables → Actions saat Phase 11."
-          echo "Jangan pernah commit keystore ke repo."
-        shell: bash
-
-  signed-release:
-    name: Build signed release APK (gated)
-    needs: verify
-    if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
     environment: release
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Guard keystore secret
+        id: guard
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT"; else echo "enabled=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Notice when keystore absent
+        if: steps.guard.outputs.enabled != 'true'
+        run: |
+          echo "::warning::ANDROID_KEYSTORE_BASE64 kosong. Tidak ada APK rilis bertanda tangan."
+          echo "Tambahkan secret di Settings -> Secrets and variables -> Actions saat Phase 11."
+          echo "Jangan pernah commit keystore ke repo."
+
       - uses: actions/setup-java@v4
+        if: steps.guard.outputs.enabled == 'true'
         with:
           distribution: temurin
           java-version: "17"
+
       - uses: android-actions/setup-android@v3
+        if: steps.guard.outputs.enabled == 'true'
+
       - uses: gradle/actions/setup-gradle@v4
+        if: steps.guard.outputs.enabled == 'true'
         with:
           gradle-version: 8.9
 
-      - name: Decode signing keystore (temporary, never uploaded)
+      - name: Decode signing keystore (temporary, never committed)
+        if: steps.guard.outputs.enabled == 'true'
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > signing.keystore
-          echo "keystore ready (not committed)"
 
       - name: Assemble release
+        if: steps.guard.outputs.enabled == 'true'
         env:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -70,11 +77,14 @@ jobs:
         run: gradle :app:assembleRelease --no-daemon --stacktrace
 
       - name: Checksums
+        if: steps.guard.outputs.enabled == 'true'
         run: |
           APK="$(find app/build/outputs/apk/release -name '*.apk' | head -1)"
+          test -n "$APK" || { echo "Release APK not found"; exit 1; }
           sha256sum "$APK" | tee release-sha256.txt
 
       - name: Upload release artifact
+        if: steps.guard.outputs.enabled == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: dawn-v1-release

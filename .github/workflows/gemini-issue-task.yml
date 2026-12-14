@@ -1,6 +1,6 @@
 name: gemini-issue-task
 
-# Tugas eksplisit dari komentar issue berisi "/gemini". GATED secret; tidak untuk komentar fork.
+# Tugas eksplisit dari komentar issue berisi "/gemini". Guard memakai env + step `if`.
 
 on:
   issue_comment:
@@ -13,11 +13,24 @@ permissions:
 
 jobs:
   task:
-    if: ${{ secrets.GEMINI_API_KEY != '' && contains(github.event.comment.body, '/gemini') }}
+    if: contains(github.event.comment.body, '/gemini')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Guard GEMINI_API_KEY
+        id: guard
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -n "$GEMINI_API_KEY" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT"; else echo "enabled=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Skip when secret absent
+        if: steps.guard.outputs.enabled != 'true'
+        run: echo "GEMINI_API_KEY kosong; tugas agent dilewati."
+
       - name: Gemini issue task
+        if: steps.guard.outputs.enabled == 'true'
         uses: google-github-actions/run-gemini-cli@07d4f8d2ee4a891b5e2541e0ea2c78536ed7147d
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

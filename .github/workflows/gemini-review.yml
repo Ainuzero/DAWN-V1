@@ -1,7 +1,7 @@
 name: gemini-review
 
-# Review otomatis PR hanya bila secret ada. Tidak menjalankan kode fork tak tepercaya;
-# event pull_request membatasi dan permission dibaca + tulis PR saja.
+# Review PR hanya bila secret ada; tidak menjalankan kode fork tak tepercaya.
+# Guard memakai env + step `if`; secrets tidak dibaca pada tingkat job.
 
 on:
   pull_request:
@@ -13,11 +13,23 @@ permissions:
 
 jobs:
   review:
-    if: ${{ secrets.GEMINI_API_KEY != '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Guard GEMINI_API_KEY
+        id: guard
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -n "$GEMINI_API_KEY" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT"; else echo "enabled=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Skip when secret absent
+        if: steps.guard.outputs.enabled != 'true'
+        run: echo "GEMINI_API_KEY kosong; tidak ada review otomatis."
+
       - name: Gemini PR review
+        if: steps.guard.outputs.enabled == 'true'
         uses: google-github-actions/run-gemini-cli@07d4f8d2ee4a891b5e2541e0ea2c78536ed7147d
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
