@@ -1,0 +1,31 @@
+# Build artifacts
+.gradle/
+build/
+app/build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.ap_
+*.dex
+
+# IDE
+*.iml
+.idea/
+.vscode/
+*.ipr
+*.iws
+
+# Signing (JANGAN pernah commit keystore)
+*.jks
+*.keystore
+signing.keystore
+secrets.properties
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Research scratch clones (bila spike lokal ditambahkan)
+_spikes/

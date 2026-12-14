@@ -1,0 +1,44 @@
+name: Bug report
+description: Laporan kesalahan build, crash, atau perilaku tidak sesuai spesifikasi
+title: "[Bug] ringkasan singkat"
+labels: ["bug"]
+body:
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Langkah reproduksi
+      description: Urutan langkah yang dapat diulang
+      placeholder: 1. Buka Home → 2. Tekan ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Perilaku yang diharapkan
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Perilaku aktual / logcat atau log CI
+      description: Tempel log tanpa nilai secret, token, atau path pribadi.
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Perangkat / runner
+      options:
+        - Infinix GT 30 Pro
+        - Emulator Android
+        - GitHub Actions ubuntu-latest
+        - Lainnya (jelaskan di bawah)
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Commit SHA / versi APK
+      placeholder: mis. a1b2c3d
+    validations:
+      required: true
