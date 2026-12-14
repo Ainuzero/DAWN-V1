@@ -40,6 +40,7 @@ import com.dawn.studio.features.timeline.TimelineScreen
 import com.dawn.studio.model.ProjectManifest
 import com.dawn.studio.model.Track
 import com.dawn.studio.model.TrackType
+import com.dawn.studio.features.mixer.MixerScreen
 import com.dawn.studio.features.vocal.VocalStudioScreen
 import java.io.File
 import java.util.UUID
@@ -80,7 +81,7 @@ fun DawnStudioShell() {
     var manifest by remember { mutableStateOf(undoRedoManager.currentState) }
     var selectedTrackId by remember { mutableStateOf(manifest.tracks.firstOrNull()?.id) }
     var selectedTab by remember { mutableIntStateOf(0) }
-    val tabs = listOf("Projects", "Timeline", "Piano Roll", "Vocal", "AI Director")
+    val tabs = listOf("Projects", "Timeline", "Piano Roll", "Vocal", "AI Director", "Mixer")
 
     fun updateManifest(newManifest: ProjectManifest) {
         undoRedoManager.push(newManifest)
@@ -245,6 +246,12 @@ fun DawnStudioShell() {
                         updateManifest(generated)
                         selectedTab = 1
                     }
+                )
+
+                5 -> MixerScreen(
+                    manifest = manifest,
+                    outputDir = File(context.getExternalFilesDir(null) ?: context.filesDir, "dawn_exports"),
+                    onManifestChange = { updated -> updateManifest(updated) }
                 )
             }
         }
