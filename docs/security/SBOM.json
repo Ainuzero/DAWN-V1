@@ -1,0 +1,74 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.5.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:dawn-v1-sbom-20261214",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T00:15:00Z",
+    "tools": [
+      {
+        "vendor": "DAWN V1 Automation",
+        "name": "Dependency Auditor"
+      }
+    ],
+    "component": {
+      "type": "application",
+      "name": "DAWN-V1",
+      "version": "1.0.0-alpha01",
+      "description": "AI-Powered Android Music Production Studio (MIDI-first DAW)",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "uapmd",
+      "group": "atsushieno",
+      "version": "09988339bdf0d8bb0b6f1d5959b83a35bfedb40b",
+      "description": "Android sequencer / DAW candidate",
+      "purl": "pkg:github/atsushieno/uapmd@09988339bdf0d8bb0b6f1d5959b83a35bfedb40b",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "OpenUtauMobile",
+      "group": "vocoder712",
+      "version": "11a8cf62bbaec7c8317a228121318be2a0c3d73d",
+      "description": "Android vocal synthesis editor candidate",
+      "purl": "pkg:github/vocoder712/OpenUtauMobile@11a8cf62bbaec7c8317a228121318be2a0c3d73d",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "framework",
+      "name": "androidx.compose",
+      "version": "2024.11.00",
+      "description": "Jetpack Compose Modern UI Toolkit",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    }
+  ]
+}

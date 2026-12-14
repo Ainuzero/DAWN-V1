@@ -40,6 +40,7 @@ import com.dawn.studio.features.timeline.TimelineScreen
 import com.dawn.studio.model.ProjectManifest
 import com.dawn.studio.model.Track
 import com.dawn.studio.model.TrackType
+import com.dawn.studio.features.about.AboutLicensesScreen
 import com.dawn.studio.features.mixer.MixerScreen
 import com.dawn.studio.features.vocal.VocalStudioScreen
 import java.io.File
@@ -51,6 +52,17 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 DawnStudioShell()
+            }
+        }
+    }
+
+    if (showAboutDialog) {
+        androidx.compose.ui.window.Dialog(onDismissRequest = { showAboutDialog = false }) {
+            Surface(
+                modifier = Modifier.fillMaxSize().padding(16.dp),
+                shape = MaterialTheme.shapes.large
+            ) {
+                AboutLicensesScreen(onDismiss = { showAboutDialog = false })
             }
         }
     }
@@ -80,7 +92,7 @@ fun DawnStudioShell() {
     val undoRedoManager = remember { UndoRedoManager(initialManifest) }
     var manifest by remember { mutableStateOf(undoRedoManager.currentState) }
     var selectedTrackId by remember { mutableStateOf(manifest.tracks.firstOrNull()?.id) }
-    var selectedTab by remember { mutableIntStateOf(0) }
+    var showAboutDialog by remember { mutableStateOf(false) }
     val tabs = listOf("Projects", "Timeline", "Piano Roll", "Vocal", "AI Director", "Mixer")
 
     fun updateManifest(newManifest: ProjectManifest) {
@@ -151,6 +163,9 @@ fun DawnStudioShell() {
                     }
                     Button(onClick = { saveCurrentManifest() }) {
                         Text("Save")
+                    }
+                    TextButton(onClick = { showAboutDialog = true }) {
+                        Text("About")
                     }
                 }
             }
@@ -253,6 +268,17 @@ fun DawnStudioShell() {
                     outputDir = File(context.getExternalFilesDir(null) ?: context.filesDir, "dawn_exports"),
                     onManifestChange = { updated -> updateManifest(updated) }
                 )
+            }
+        }
+    }
+
+    if (showAboutDialog) {
+        androidx.compose.ui.window.Dialog(onDismissRequest = { showAboutDialog = false }) {
+            Surface(
+                modifier = Modifier.fillMaxSize().padding(16.dp),
+                shape = MaterialTheme.shapes.large
+            ) {
+                AboutLicensesScreen(onDismiss = { showAboutDialog = false })
             }
         }
     }
