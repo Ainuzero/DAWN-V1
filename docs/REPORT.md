@@ -84,14 +84,24 @@ Dokumen: `docs/research/01-uapmd-inspection.md`, `02-openutau-mobile-inspection.
 
 ## 5. Blocker dan langkah berikutnya
 
-1. **Akses GitHub**: `gh` belum login. Setelah token tersedia: verifikasi identitas, buat repo
-   (publik/privat menunggu keputusan pengguna), push `main`, jalankan `android-debug-apk.yml`.
-2. **Build pertama CI**: pastikan `android-ci.yml` hijau; catat durasi, ukuran APK, hasil test.
-3. **Spike UAPMD**: workflow upstream dijalankan pada fork; ukur menit CI, ukuran APK, uji launch
+Keputusan pengguna (sesi ini): visibilitas repo **publik**; transport git **SSH**.
+`gh` API tetap tanpa token, jadi pembuatan remote dilakukan manual oleh pengguna di web GitHub,
+lalu push memakai kunci ed25519 `~/.ssh/id_ed25519_dawnv1` (public key dipasang di
+Settings → SSH and GPG keys).
+
+1. **Akses GitHub (jalur SSH):** pengguna menambah public key dan membuat repo publik kosong
+   (tanpa README/LICENSE agar tidak konflik dengan commit lokal); saya set remote SSH dan push `main`.
+2. **Build pertama CI:** pastikan `android-ci.yml` hijau; catat durasi, ukuran APK, hasil test;
+   jalankan manual `android-debug-apk.yml` untuk artifact APK + SHA-256.
+3. **Spike UAPMD:** workflow upstream dijalankan pada fork; ukur menit CI, ukuran APK, uji launch
    di GT 30 Pro; perbarui ADR-0001 dengan bukti, bukan asumsi.
-4. **Spike OpenUtau Mobile branch `dev`**: struktur proyek `.NET`, stabilitas memori, USTX round-trip.
+4. **Spike OpenUtau Mobile branch `dev`:** struktur proyek `.NET`, stabilitas memori, USTX round-trip.
 5. Phase 3 lanjutan: piano roll interaksi, undo/redo, metronome, SMF import/export terhubung UI.
 6. Tambahkan signing release config hanya saat Phase 11; keystore tetap di Secrets.
+
+> Catatan: SSH hanya mengangkut git. Tanpa token, `gh` tidak membuat repo atau membaca Actions API;
+> pengguna memantau tab Actions di browser. Bila nanti automation penuh (PR/issue agent) diinginkan,
+> tambahkan PAT `repo` + `workflow` (atau fine-grained Contents/Issues/PRs/Workflows write).
 
 ## 6. Catatan kejujuran
 
