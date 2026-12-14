@@ -35,15 +35,23 @@ SHA256:EiB0CqwjOvvDCgALS7oGXoavOd5ndmKsYycVN+oI4ro dawn-v1-autopilot (ED25519)
 
 ## 3. Push dari sesi ini
 
-Dari root repo `DAWN-V1/`:
+Remote `Ainuzero/DAWN-V1` ternyata sudah berisi sejarah lain (lihat
+`docs/research/local-vs-remote-comparison.md`). Script tidak menimpa `main` secara diam-diam;
+default-nya push ke branch aman:
 
 ```bash
-bash scripts/push-remote.sh <username-github> dawn-v1-studio
+bash scripts/push-remote.sh Ainuzero DAWN-V1 autopilot/local-phase0-shell
 ```
 
-Script memverifikasi SSH, memasang remote `origin` (SSH), dan mem-push branch `main`
-(6 commit konvensional). Jika repo ternyata sudah berisi README/web file, buat ulang kosong
-atau atur `git pull --rebase origin main` dengan sadar sebelum push.
+Bila setelah evaluasi Anda sengaja ingin menjadikan sejarah lokal sebagai `main` (menimpa
+8 commit remote dari branch utama), gunakan secara sadar:
+
+```bash
+FORCE_MAIN=1 bash scripts/push-remote.sh Ainuzero DAWN-V1 main
+```
+
+Langkah script: verifikasi SSH, pasang remote SSH, detik ketidaksamaan sejarah, lalu push
+`main` lokal ke branch tujuan. Tidak ada token yang ditulis ke file mana pun.
 
 ## 4. Bangun APK pertama
 

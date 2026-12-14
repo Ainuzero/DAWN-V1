@@ -1,14 +1,20 @@
 #!/usr/bin/env bash
-# Pasang remote SSH ke repo publik kosong yang dibuat manual di GitHub dan push main.
-# Pemakaian: bash scripts/push-remote.sh <github-username> <repo-name>
-# Contoh:    bash scripts/push-remote.sh budi12 dawn-v1-studio
+# Push sejarah lokal ke remote GitHub lewat SSH.
+# Pemakaian:
+#   bash scripts/push-remote.sh <github-username> [repo-name] [branch]
+# Contoh:
+#   bash scripts/push-remote.sh Ainuzero DAWN-V1 autopilot/local-phase0-shell
+#
+# Default branch BUKAN main bila remote main sudah berisi sejarah lain (aman, tanpa force).
+# Untuk menimpa main secara sengaja: FORCE_MAIN=1 bash scripts/push-remote.sh ... main
 set -euo pipefail
 
 USERNAME="${1:-}"
-REPO="${2:-dawn-v1-studio}"
+REPO="${2:-DAWN-V1}"
+BRANCH="${3:-autopilot/local-phase0-shell}"
 
 if [ -z "$USERNAME" ]; then
-  echo "Usage: bash scripts/push-remote.sh <github-username> <repo-name>" >&2
+  echo "Usage: bash scripts/push-remote.sh <github-username> [repo-name] [branch]" >&2
   exit 1
 fi
 
@@ -16,32 +22,33 @@ cd "$(dirname "$0")/.."
 
 echo "== Cek koneksi SSH ke GitHub =="
 ssh -o StrictHostKeyChecking=accept-new -T git@github.com || {
-  echo "GAGAL: SSH belum dikenali GitHub."
-  echo "1) Buka https://github.com/settings/ssh/new"
-  echo "2) Tambahkan public key: ~/.ssh/id_ed25519_dawnv1.pub"
-  echo "3) Buat repo kosong (Public, tanpa README/license/gitignore), lalu jalankan ulang."
+  echo "GAGAL: SSH belum dikenali GitHub. Tambahkan ~/.ssh/id_ed25519_dawnv1.pub di:"
+  echo "https://github.com/settings/ssh/new"
   exit 1
 }
 
 REMOTE="git@github.com:${USERNAME}/${REPO}.git"
-echo "== Remote: $REMOTE =="
+echo "== Remote: $REMOTE ==> branch: $BRANCH =="
 
 git remote remove origin 2>/dev/null || true
 git remote add origin "$REMOTE"
+git fetch origin main:refs/remotes/origin-main 2>/dev/null || true
 
-echo "== Branch dan status =="
-git branch --show-current
-git status --short
+if [ "$BRANCH" = "main" ] && git rev-parse --verify refs/remotes/origin-main >/dev/null 2>&1; then
+  if ! git merge-base main refs/remotes/origin-main >/dev/null 2>&1; then
+    echo "ABORT: remote main punya sejarah berbeda dan tidak berbagi ancestor dengan lokal."
+    echo "Jangan menimpa tanpa keputusan sadar. Opsi lain:"
+    echo "  1) Push ke branch: bash scripts/push-remote.sh $USERNAME $REPO <branch>"
+    echo "  2) Paksa menimpa (destruktif): FORCE_MAIN=1 bash scripts/push-remote.sh $USERNAME $REPO main"
+    [ "${FORCE_MAIN:-0}" = "1" ] || exit 2
+  fi
+fi
 
-echo "== Push main =="
-git push -u origin main
+git push -u origin "main:${BRANCH}"
 
 cat <<'EOF'
 
-Selesai push. Langkah berikut:
-1. Buka tab Actions di repo.
-2. Tunggu android-ci (push main memicu otomatis).
-3. Jalankan manual workflow android-debug-apk; unduh APK + apk-sha256.txt dari artifact.
-4. Pasang di HP: adb install -r app-debug.apk atau salin file ke HP dan tap.
-5. Bila ingin agent Gemini otomatis, tambah secret GEMINI_API_KEY (lihat GEMINI.md); tidak wajib untuk build.
+Push selesai. Bila branch baru, buka PR secara manual di halaman repo:
+  Compare & pull request -> branch ini -> base main.
+Lihat docs/research/local-vs-remote-comparison.md sebelum menggabungkan dua sejarah.
 EOF
