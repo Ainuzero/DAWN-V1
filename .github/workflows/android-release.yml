@@ -1,0 +1,81 @@
+name: android-release
+
+# Rilis bertag v*. GATED: tidak ada rilis tanpa keystore di Secrets.
+# Belum aktif pada Phase 0/1: app/build.gradle.kts belum punya signingConfigs.release.
+# Phase 11 menambahkan konfigurasi signing dari env/Secrets; workflow ini menjadi jalur resmi.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag rilis (mis. v0.1.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    name: Verify license inventory
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit dependencies and license registries
+        run: bash scripts/dependency-audit.sh
+
+  skipped-notice:
+    name: Release blocked (no keystore secret)
+    needs: verify
+    if: ${{ secrets.ANDROID_KEYSTORE_BASE64 == '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Explain gate
+        run: |
+          echo "::warning::ANDROID_KEYSTORE_BASE64 kosong. Tidak ada APK rilis yang ditandatangani."
+          echo "Tambahkan secret di Settings → Secrets and variables → Actions saat Phase 11."
+          echo "Jangan pernah commit keystore ke repo."
+        shell: bash
+
+  signed-release:
+    name: Build signed release APK (gated)
+    needs: verify
+    if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    environment: release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Decode signing keystore (temporary, never uploaded)
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > signing.keystore
+          echo "keystore ready (not committed)"
+
+      - name: Assemble release
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: gradle :app:assembleRelease --no-daemon --stacktrace
+
+      - name: Checksums
+        run: |
+          APK="$(find app/build/outputs/apk/release -name '*.apk' | head -1)"
+          sha256sum "$APK" | tee release-sha256.txt
+
+      - name: Upload release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dawn-v1-release
+          path: |
+            app/build/outputs/apk/release/*.apk
+            release-sha256.txt

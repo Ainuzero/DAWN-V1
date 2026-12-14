@@ -1,0 +1,32 @@
+name: dependency-audit
+
+# Inventaris dependency + fail closed bila dependensi tidak tercatat lisensinya.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1" # Senin 06:00 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run dependency/license audit
+        run: bash scripts/dependency-audit.sh | tee dependency-audit-report.txt
+
+      - name: Upload audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-audit
+          path: |
+            dependency-audit-report.txt
+            DEPENDENCIES.md
+            THIRD_PARTY_NOTICES.md
+            ASSET_LICENSES.md
+            MODEL_LICENSES.md
+            VOICEBANK_LICENSES.md

@@ -1,0 +1,44 @@
+name: gemini-dispatch
+
+# Agent task manual pada issue tertentu. GATED oleh secret GEMINI_API_KEY.
+# Jangan dipicu tiap commit; permission minimal; action dipin ke SHA tinjauan.
+
+on:
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: "Nomor issue yang dikerjakan"
+        required: true
+        type: string
+      instruction:
+        description: "Instruksi ringkas (lihat GEMINI.md)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  dispatch:
+    if: ${{ secrets.GEMINI_API_KEY != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gemini CLI on issue
+        uses: google-github-actions/run-gemini-cli@07d4f8d2ee4a891b5e2541e0ea2c78536ed7147d
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        with:
+          github_issue_number: ${{ inputs.issue_number }}
+          prompt: |
+            Baca GEMINI.md dan docs/adr/. Kerjakan issue #${{ inputs.issue_number }} dengan perubahan
+            kecil pada branch fitur, tambah test bila logika berubah, dan jangan push ke main.
+            Instruksi: ${{ inputs.instruction }}
+
+  missing-secret:
+    if: ${{ secrets.GEMINI_API_KEY == '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "::warning::GEMINI_API_KEY kosong; workflow dilewati. Tambahkan secret bila agent diaktifkan."
+        shell: bash

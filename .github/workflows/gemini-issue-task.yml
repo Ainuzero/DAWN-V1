@@ -1,0 +1,28 @@
+name: gemini-issue-task
+
+# Tugas eksplisit dari komentar issue berisi "/gemini". GATED secret; tidak untuk komentar fork.
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  task:
+    if: ${{ secrets.GEMINI_API_KEY != '' && contains(github.event.comment.body, '/gemini') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gemini issue task
+        uses: google-github-actions/run-gemini-cli@07d4f8d2ee4a891b5e2541e0ea2c78536ed7147d
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        with:
+          github_issue_number: ${{ github.event.issue.number }}
+          prompt: |
+            Ikuti GEMINI.md. Buat branch fitur dan PR kecil untuk permintaan pada komentar issue ini;
+            jangan push langsung ke main, jangan tambah dependency tanpa lisensi, jangan hapus atribusi.

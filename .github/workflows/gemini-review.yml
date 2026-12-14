@@ -1,0 +1,29 @@
+name: gemini-review
+
+# Review otomatis PR hanya bila secret ada. Tidak menjalankan kode fork tak tepercaya;
+# event pull_request membatasi dan permission dibaca + tulis PR saja.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    if: ${{ secrets.GEMINI_API_KEY != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gemini PR review
+        uses: google-github-actions/run-gemini-cli@07d4f8d2ee4a891b5e2541e0ea2c78536ed7147d
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        with:
+          github_pr_number: ${{ github.event.pull_request.number }}
+          prompt: |
+            Baca GEMINI.md dan docs/research/license-matrix.md. Review PR ini untuk:
+            aturan lisensi, secret yang ter accidentally ditulis, konsistensi model MIDI,
+            dan kelengkapan test. Jangan mengubah arsitektur terpilih; beri komentar ringkas.
