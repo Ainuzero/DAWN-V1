@@ -95,9 +95,8 @@ DAWN-V1/
 
 1. Menghubungkan repo ke akun GitHub (token) dan memilih visibilitas; push `main`.
 2. Memastikan `android-ci.yml` hijau di CI pertama; simpan log dan ukuran APK.
-3. Implementasi penyimpanan proyek JSON nyata di `filesDir` + daftar proyek di Home.
-4. Piano roll interaksi sentuh (gambar grid, tambah/geser/ubah durasi note, velocity lane).
-5. Pilih spike engine (UAPMD vs synthsizer ringan) berdasarkan metrik Phase 1.
-6. Adapter AI cloud dengan schema MusicPlan + fallback lokal; indikator status offline.
-7. Vocal track: lyrics→note editor; integrasi render async; registry voicebank berizin.
-8. Mixer/export WAV/stem dengan validasi durasi, kanal, sample rate.
+3. Piano roll interaksi sentuh (gambar grid, tambah/geser/ubah durasi note, velocity lane, snap, undo/redo).
+4. Pilih spike engine (UAPMD vs synthsizer ringan) berdasarkan metrik Phase 1.
+5. Adapter AI cloud dengan schema MusicPlan + fallback lokal; indikator status offline.
+6. Vocal track: lyrics→note editor; integrasi render async; registry voicebank berizin.
+7. Mixer/export WAV/stem dengan validasi durasi, kanal, sample rate.
