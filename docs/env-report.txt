@@ -1,0 +1,13 @@
+DAWN V1 environment report — 2026-12-14T03:00:27Z
+
+OK   git : git version 2.34.1
+OK   gh : gh version 2.4.0+dfsg1 (2022-03-23 Ubuntu 2.4.0+dfsg1-2)
+OK   java : openjdk 11.0.33 2026-10-20
+MISS javac : not in PATH
+MISS gradle : not in PATH
+MISS adb : not in PATH
+MISS sdkmanager : not in PATH
+MISS dotnet : not in PATH
+
+ANDROID_HOME=<unset>
+Catatan: host tanpa Android SDK/Gradle -> source-only; CI JDK 17 yang merakit APK.
